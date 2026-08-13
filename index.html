@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculator</title>
+<style>
+  :root {
+    --bg-top: #1b1f2e;
+    --bg-bottom: #0f1117;
+    --panel: #232838;
+    --display-bg: #171a24;
+    --key-bg: #2a3040;
+    --key-hover: #343c52;
+    --op-bg: #ff9f43;
+    --op-hover: #ffb266;
+    --equal-bg: #6c5ce7;
+    --equal-hover: #8272f0;
+    --clear-bg: #3d4457;
+    --text: #f4f6fb;
+    --text-dim: #8a90a6;
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
+    font-family: 'Segoe UI', Roboto, -apple-system, sans-serif;
+  }
+
+  .calculator {
+    width: 320px;
+    padding: 24px;
+    border-radius: 28px;
+    background: var(--panel);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+
+  .display {
+    background: var(--display-bg);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    margin-bottom: 20px;
+    text-align: right;
+    overflow: hidden;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  #expression {
+    color: var(--text-dim);
+    font-size: 15px;
+    min-height: 18px;
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+
+  #result {
+    color: var(--text);
+    font-size: 40px;
+    font-weight: 600;
+    margin-top: 6px;
+    white-space: nowrap;
+    overflow-x: auto;
+    letter-spacing: 0.5px;
+  }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  button {
+    border: none;
+    outline: none;
+    font-size: 20px;
+    font-weight: 500;
+    padding: 18px 0;
+    border-radius: 14px;
+    cursor: pointer;
+    color: var(--text);
+    background: var(--key-bg);
+    transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.25);
+  }
+
+  button:hover { background: var(--key-hover); }
+
+  button:active {
+    transform: translateY(2px) scale(0.97);
+    box-shadow: 0 0 0 rgba(0,0,0,0.25);
+  }
+
+  .op {
+    background: var(--op-bg);
+    color: #1b1200;
+  }
+  .op:hover { background: var(--op-hover); }
+
+  .equal {
+    background: var(--equal-bg);
+    grid-column: span 2;
+  }
+  .equal:hover { background: var(--equal-hover); }
+
+  .clear {
+    background: var(--clear-bg);
+    color: var(--text-dim);
+  }
+  .clear:hover { background: #4a5268; }
+
+  .zero { grid-column: span 2; }
+</style>
+</head>
+<body>
+
+<div class="calculator">
+  <div class="display">
+    <div id="expression"></div>
+    <div id="result">0</div>
+  </div>
+
+  <div class="keys">
+    <button class="clear" onclick="clearAll()">C</button>
+    <button class="clear" onclick="deleteLast()">⌫</button>
+    <button class="op" onclick="PushOp('%')">%</button>
+    <button class="op" onclick="PushOp('/')">÷</button>
+
+    <button onclick="PushNum('7')">7</button>
+    <button onclick="PushNum('8')">8</button>
+    <button onclick="PushNum('9')">9</button>
+    <button class="op" onclick="PushOp('*')">×</button>
+
+    <button onclick="PushNum('4')">4</button>
+    <button onclick="PushNum('5')">5</button>
+    <button onclick="PushNum('6')">6</button>
+    <button class="op" onclick="PushOp('-')">−</button>
+
+    <button onclick="PushNum('1')">1</button>
+    <button onclick="PushNum('2')">2</button>
+    <button onclick="PushNum('3')">3</button>
+    <button class="op" onclick="PushOp('+')">+</button>
+
+    <button class="zero" onclick="PushNum('0')">0</button>
+    <button onclick="PushNum('.')">.</button>
+    <button class="equal" onclick="calc()">=</button>
+  </div>
+</div>
+
+<script>
+  let expression = "";
+
+  const expressionEl = document.getElementById('expression');
+  const resultEl = document.getElementById('result');
+
+  function updateDisplay() {
+    expressionEl.textContent = expression;
+    resultEl.textContent = expression === "" ? "0" : expression;
+  }
+
+  function PushNum(num) {
+    expression += num;
+    updateDisplay();
+  }
+
+  function PushOp(op) {
+    if (expression === "" && op !== '-') return;
+
+    const lastChar = expression.slice(-1);
+    if (['+', '-', '*', '/', '%'].includes(lastChar)) {
+      expression = expression.slice(0, -1) + op;
+    } else {
+      expression += op;
+    }
+    updateDisplay();
+  }
+
+  function clearAll() {
+    expression = "";
+    updateDisplay();
+  }
+
+  function deleteLast() {
+    expression = expression.slice(0, -1);
+    updateDisplay();
+  }
+
+  function calc() {
+    if (expression === "") return;
+    try {
+      // Convert percentage operator to a JS-safe form
+      const safeExpr = expression.replace(/%/g, '/100');
+      const evaluated = Function('"use strict"; return (' + safeExpr + ')')();
+
+      if (evaluated === undefined || isNaN(evaluated) || !isFinite(evaluated)) {
+        resultEl.textContent = "Error";
+        expression = "";
+        return;
+      }
+
+      const rounded = Math.round(evaluated * 100000000) / 100000000;
+      expressionEl.textContent = expression + " =";
+      resultEl.textContent = rounded;
+      expression = String(rounded);
+    } catch (e) {
+      resultEl.textContent = "Error";
+      expression = "";
+    }
+  }
+
+  updateDisplay();
+</script>
+
+</body>
+</html>
